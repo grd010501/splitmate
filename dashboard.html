@@ -6,7 +6,7 @@
 <title>SplitMate — Your Group Archive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;1,400&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261207-1">
+<link rel="stylesheet" href="style.css?v=20261207-3">
 </head>
 <body class="app-page page-dashboard">
 <div class="sheet">
@@ -56,9 +56,10 @@
         </div>
         <div class="balance-block">
           <span class="label">Balance index</span>
-          <strong>You are owed $42.50</strong>
-          <span class="muted">3 expenses · 2 people</span>
-          <a class="btn btn-dark btn-block" href="expenses.html">Settle up</a>
+          <span class="balance-group" id="balGroup"></span>
+          <strong id="balAmount">No balance yet</strong>
+          <span class="muted" id="balNote">Join or create a group to start splitting.</span>
+          <a class="btn btn-dark btn-block" href="expenses.html" id="balBtn">Settle up</a>
         </div>
       </aside>
     </section>
@@ -82,7 +83,7 @@
 </div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="app.js?v=20261206-3"></script>
-<script src="groups.js?v=20261207-1"></script>
+<script src="groups.js?v=20261207-3"></script>
 <script src="ui.js?v=20261207-1"></script>
 </body>
 </html>

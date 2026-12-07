@@ -592,3 +592,14 @@ body{position:relative}
 .up-list .up-empty{padding:18px 0;font-size:15px;color:var(--ink-2);line-height:1.6}
 .ledger-col .settle-wide #settlements{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));column-gap:32px}
 .feature #recentSub{letter-spacing:.01em;font-size:16px}
+
+/* ---------- Delete group ---------- */
+.danger-zone{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.danger-zone[hidden]{display:none}
+.danger-zone>div{flex:1 1 260px}
+.danger-zone .small-help{margin-top:8px}
+.btn-danger{background:transparent;border-color:#c98b96;color:var(--rose-ink)}
+.btn-danger:hover{background:var(--rose-ink);border-color:var(--rose-ink);color:#fff}
+.balance-block .balance-group{font-size:15px;color:var(--ink-2)}
+.balance-block .balance-group:empty{display:none}
+.balance-block strong.is-owing{color:var(--rose-ink)}

@@ -6,7 +6,7 @@
 <title>Manage Groups — SplitMate</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;1,400&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261207-1">
+<link rel="stylesheet" href="style.css?v=20261207-3">
 </head>
 <body class="app-page page-manage">
 <div class="sheet">
@@ -49,6 +49,14 @@
         </form>
         <p id="memberLookupMessage" class="lookup-message" role="status" aria-live="polite" style="display:none"></p>
         <div id="manageMembers" class="manage-members"></div>
+        <div class="divider"></div>
+        <div class="danger-zone" id="deleteGroupZone" hidden>
+          <div>
+            <h3 class="label">Delete group</h3>
+            <p class="small-help">Removes the group for every member, with its calendar and all of its expenses. This cannot be undone.</p>
+          </div>
+          <button type="button" class="btn btn-danger" id="deleteGroupBtn">Delete group</button>
+        </div>
       </section>
     </div>
   </main>
@@ -63,7 +71,7 @@
 <div id="toast" class="toast" role="status"></div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="app.js?v=20261206-3"></script>
-<script src="groups.js?v=20261207-1"></script>
+<script src="groups.js?v=20261207-3"></script>
 <script src="ui.js?v=20261207-1"></script>
 </body>
 </html>

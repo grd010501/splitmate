@@ -1,9 +1,10 @@
-/* SplitMate group activity. Reads the data app.js keeps in localStorage and never
-   changes it. It does two things:
+/* SplitMate group activity. Works on the data app.js keeps in localStorage, without
+   changing app.js. It does three things:
    1. On every page, it records when each group was last edited. app.js stores no
       timestamps, so each time app.js saves, the groups whose data changed are
       stamped in a separate key.
-   2. On the dashboard, it fills the archive, availability and upcoming cards. */
+   2. On Manage groups, it lets a member delete the selected group.
+   3. On the dashboard, it fills the archive, availability and upcoming cards. */
 (function(){
 'use strict';
 const KEY='splitmate_data_v2', TOUCHED='splitmate_touched_v1';
@@ -26,15 +27,54 @@ Storage.prototype.setItem=function(k,v){
   return setItem.apply(this,arguments);
 };
 
-/* 2. Dashboard. */
+// Same rule as visibleGroups() in app.js: the groups the signed-in user belongs to.
+function signedUser(){
+  const auth=readJSON('splitmate_auth_v1',null),list=readJSON('splitmate_accounts_v1',[]);
+  const acct=auth&&Array.isArray(list)?list.find(a=>a.id===auth.id):null;
+  return acct?{id:acct.id,username:String(acct.username||auth.username||'').trim().toLowerCase()}:null;
+}
+function visibleIn(data,user){
+  return user?(data.groups||[]).filter(g=>(g.members||[]).some(m=>m.accountId===user.id||m.id===user.username||m.id===user.id)):[];
+}
+function flash(msg){
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* 2. Manage groups: delete the selected group. app.js stores the group it is showing
+      as activeGroup, so that is the one deleted. The page then reloads so app.js
+      starts again from the saved data and never writes its old copy back. */
+const zone=document.getElementById('deleteGroupZone');
+if(zone){
+  const heading=document.getElementById('manageHeading'),btn=document.getElementById('deleteGroupBtn');
+  const selected=()=>{
+    const data=readJSON(KEY,{groups:[]}),g=visibleIn(data,signedUser()).find(x=>x.id===data.activeGroup);
+    return g&&g.name===heading.textContent?g:null;
+  };
+  const sync=()=>{const g=selected();zone.hidden=!g;if(g)btn.textContent=`Delete “${g.name}”`};
+  new MutationObserver(sync).observe(heading,{childList:true,characterData:true,subtree:true});
+  sync();
+  btn.addEventListener('click',()=>{
+    const g=selected();if(!g)return;
+    const n=(g.expenses||[]).length;
+    if(!confirm(`Delete “${g.name}” for all ${(g.members||[]).length} member(s)?
+
+Its calendar and ${n} expense${n===1?'':'s'} will be removed. This cannot be undone.`))return;
+    const data=readJSON(KEY,{groups:[]});
+    data.groups=(data.groups||[]).filter(x=>x.id!==g.id);
+    data.activeGroup=visibleIn(data,signedUser())[0]?.id||null;
+    localStorage.setItem(KEY,JSON.stringify(data));
+    sessionStorage.setItem('splitmate_flash',`“${g.name}” was deleted`);
+    location.reload();
+  });
+  const msg=sessionStorage.getItem('splitmate_flash');
+  if(msg){sessionStorage.removeItem('splitmate_flash');flash(msg)}
+}
+
+/* 3. Dashboard. */
 if(!document.getElementById('recentGroup'))return;
-// Same rule as visibleGroups() in app.js, so the dashboard lists exactly the groups the user can open.
 const data=readJSON(KEY,{groups:[],activeGroup:null});
-const auth=readJSON('splitmate_auth_v1',null);
-const accounts=(()=>{const a=readJSON('splitmate_accounts_v1',[]);return Array.isArray(a)?a:[]})();
-const acct=auth?accounts.find(a=>a.id===auth.id):null;
-const user=acct?{id:acct.id,username:String(acct.username||auth.username||'').trim().toLowerCase()}:null;
-const groups=user?(data.groups||[]).filter(g=>(g.members||[]).some(m=>m.accountId===user.id||m.id===user.username||m.id===user.id)):[];
+const groups=visibleIn(data,signedUser());
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n||0).toFixed(2);
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
@@ -115,4 +155,52 @@ $('upList').innerHTML=sorted.length?sorted.map(x=>
   `<li><a href="planner.html" data-group="${h(x.id)}"><img src="${imageOf(x)}" alt=""><span><b>${h(x.name)}</b>`+
   `<small>${plural((x.members||[]).length,'member')} · ${plural((x.expenses||[]).length,'expense')}${t[x.id]?' · '+h(ago(t[x.id])):''}</small></span></a></li>`).join('')
   :'<li class="up-empty">You are not in any groups yet. <a class="text-link" href="manage.html">Create one</a></li>';
+
+// Balance card: what the user has to send in the most recently edited group.
+// Same maths as the Expenses page in app.js: whole cents, only unpaid shares count,
+// and debts are matched to creditors largest first, as its settlement list does.
+function sharesOf(e){
+  const cents=v=>{const n=Number(v);return Number.isFinite(n)?Math.round(n*100):0};
+  const ids=e.participantIds||[],total=cents(e.amount);
+  const spread=(c,list)=>{const order=list.includes(e.payerId)?[e.payerId,...list.filter(x=>x!==e.payerId)]:list.slice(),out={};
+    if(!order.length)return out;const t=Math.max(0,c),base=Math.floor(t/order.length),extra=t-base*order.length;
+    order.forEach((id,i)=>{out[id]=base+(i<extra?1:0)});return out};
+  if(e.splitMode==='custom'&&e.shares){
+    const out={};let sum=0;ids.forEach(id=>{out[id]=Math.max(0,cents(e.shares[id]));sum+=out[id]});
+    const gap=total-sum;if(gap>0&&ids.length){const x=spread(gap,ids);ids.forEach(id=>{out[id]+=x[id]})}
+    return out;
+  }
+  return spread(total,ids);
+}
+function payments(g){
+  const b=Object.fromEntries((g.members||[]).map(m=>[m.id,0]));
+  (g.expenses||[]).forEach(e=>{const parts=e.participantIds||[];if(!parts.length)return;const sh=sharesOf(e);
+    parts.forEach(id=>{if(!e.settlements?.[id]){const v=(sh[id]||0)/100;b[id]=(b[id]||0)-v;b[e.payerId]=(b[e.payerId]||0)+v}})});
+  const debt=Object.entries(b).filter(x=>x[1]<-.005).map(([id,v])=>({id,amount:-v})).sort((x,y)=>y.amount-x.amount);
+  const credit=Object.entries(b).filter(x=>x[1]>.005).map(([id,v])=>({id,amount:v})).sort((x,y)=>y.amount-x.amount);
+  const out=[];let i=0,j=0;
+  while(i<debt.length&&j<credit.length){const a=Math.min(debt[i].amount,credit[j].amount);out.push({from:debt[i].id,to:credit[j].id,amount:a});
+    debt[i].amount-=a;credit[j].amount-=a;if(debt[i].amount<.01)i++;if(credit[j].amount<.01)j++}
+  return out;
+}
+if(g){
+  const me=signedUser(),mine=(g.members||[]).find(m=>me&&(m.accountId===me.id||m.id===me.username||m.id===me.id));
+  const nameOf=id=>(g.members||[]).find(m=>m.id===id)?.name||'Unknown member';
+  const all=payments(g),send=mine?all.filter(p=>p.from===mine.id):[],get=mine?all.filter(p=>p.to===mine.id):[];
+  const sum=list=>list.reduce((s,p)=>s+p.amount,0);
+  const names=list=>{const n=[...new Set(list.map(p=>nameOf(p.from===mine.id?p.to:p.from)))];return n.length>2?`${n.slice(0,2).join(', ')} +${n.length-2}`:n.join(' and ')};
+  const amount=$('balAmount'),note=$('balNote'),btn=$('balBtn');
+  $('balGroup').textContent=g.name;
+  btn.setAttribute('data-group',g.id);
+  if(send.length){
+    amount.textContent=`You owe ${money(sum(send))}`;amount.classList.add('is-owing');
+    note.textContent=`To ${names(send)}`;
+  }else if(get.length){
+    amount.textContent='Nothing to send';
+    note.textContent=`${names(get)} ${get.length===1&&new Set(get.map(p=>p.from)).size===1?'owes':'owe'} you ${money(sum(get))}`;
+  }else{
+    amount.textContent='All settled up';
+    note.textContent=`${plural((g.expenses||[]).length,'expense')} in this group, nothing left to pay.`;
+  }
+}
 })();
