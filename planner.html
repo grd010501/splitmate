@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Group Planner — SplitMate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;1,400&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261207-1">
+</head>
+<body class="app-page page-planner">
+<div class="sheet">
+  <header class="topbar">
+    <a class="brand" href="dashboard.html" aria-label="SplitMate home">Split<em>Mate</em></a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="dashboard.html">Main</a>
+      <a class="active" href="planner.html" aria-current="page">Group planner</a>
+      <a href="expenses.html">Expenses</a>
+      <a href="manage.html">Manage groups</a>
+    </nav>
+    <div class="top-actions">
+      <label class="group-switch"><span class="sr-only">Current group</span><select id="plannerGroup"></select></label>
+      <div class="user-nav"><span id="signedInAs"></span><button class="btn btn-outline btn-sm" id="logoutBtn">Log out</button></div>
+    </div>
+  </header>
+
+  <main class="board">
+    <div class="three-col">
+      <div class="col">
+        <aside class="card stack group-card-side">
+          <span class="side-tab" aria-hidden="true">VOL. 02</span>
+          <header class="card-head"><div><h2 class="serif-caps">Group / Members</h2><span class="meta">Case study / 10.2026</span></div></header>
+          <img src="assets/seoul.jpg" alt="Friends walking together through the city, black and white" width="578" height="336">
+          <div class="caption-row"><span>Exploring together</span><span>01 / 04</span></div>
+          <div id="memberChips" class="member-chips"></div>
+          <div class="legend" aria-label="Status key"><span><i class="legend-dot available"></i>Available</span><span><i class="legend-dot maybe"></i>Maybe</span><span><i class="legend-dot unavailable"></i>Unavailable</span></div>
+          <footer class="card-foot quote-foot"><a class="text-link" href="manage.html">Edit group &amp; members</a><span class="folio">01</span></footer>
+        </aside>
+        <div class="foil-card" aria-hidden="true"><span>Future archive</span></div>
+      </div>
+
+      <div class="col">
+        <section class="card calendar-card">
+          <header class="card-head"><h2 class="serif-caps">Availability archive</h2><span class="meta">Case study / 10.2026</span><span class="meta">02 / 04</span></header>
+          <div class="calendar-top">
+            <button class="icon-btn" id="prevMonth" aria-label="Previous month">‹</button>
+            <h2 id="monthLabel"></h2>
+            <button class="icon-btn" id="nextMonth" aria-label="Next month">›</button>
+            <button class="today-btn" id="todayBtn">Today</button>
+          </div>
+          <div class="calendar-grid" id="calendar"><div class="weekday">Sun</div><div class="weekday">Mon</div><div class="weekday">Tue</div><div class="weekday">Wed</div><div class="weekday">Thu</div><div class="weekday">Fri</div><div class="weekday">Sat</div></div>
+          <div class="calendar-foot">
+            <div class="heat-legend" aria-label="More people available means a deeper color">
+              <span><i style="background:var(--heat-1)"></i>Few</span>
+              <span><i style="background:var(--heat-3)"></i>Some</span>
+              <span><i style="background:var(--heat-4)"></i>Most</span>
+              <span><i style="background:var(--heat-5)"></i>All available</span>
+            </div>
+            <span id="selectedCount">0 dates selected</span>
+          </div>
+        </section>
+        <section class="card date-card">
+          <div id="dateDetail"><p class="eyebrow">SELECTED DATE</p><p class="muted">Select a date to see everyone's status.</p></div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card schedule-card">
+          <header class="card-head"><h2 class="serif-caps">Your schedule</h2></header>
+          <label class="field">Who are you?<select id="currentMember"></select></label>
+          <p class="small-help" style="margin-top:14px">Select dates, choose a status, and apply it to all selected dates.</p>
+          <div class="status-options">
+            <button data-status="available" class="status-btn status-available chosen">Available</button>
+            <button data-status="maybe" class="status-btn status-maybe">Maybe</button>
+            <button data-status="unavailable" class="status-btn status-unavailable">Unavailable</button>
+          </div>
+          <button class="btn btn-pink full" id="applyStatus">Apply to selected dates</button>
+          <button class="btn btn-ghost full" id="clearSelection">Clear selection</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="archive-strip">
+    <span class="tape-label">Future archive</span>
+    <a class="text-link" href="manage.html">View all groups</a>
+    <div class="swatches" aria-hidden="true"><span class="swatch pink">PINK</span><span class="swatch silver">SILVER</span><span class="swatch gray">GRAY</span><span class="swatch rose">ROSE</span></div>
+    <span class="copyright">© 2026 SPLITMATE</span>
+  </footer>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="app.js?v=20261206-3"></script>
+<script src="groups.js?v=20261207-1"></script>
+<script src="ui.js?v=20261207-1"></script>
+</body>
+</html>

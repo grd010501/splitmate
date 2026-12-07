@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SplitMate — Your Group Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;1,400&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261207-1">
+</head>
+<body class="app-page page-dashboard">
+<div class="sheet">
+  <header class="topbar">
+    <a class="brand" href="dashboard.html" aria-label="SplitMate home">Split<em>Mate</em></a>
+    <nav class="mainnav" aria-label="Primary">
+      <a class="active" href="dashboard.html" aria-current="page">Main</a>
+      <a href="planner.html">Group planner</a>
+      <a href="expenses.html">Expenses</a>
+      <a href="manage.html">Manage groups</a>
+    </nav>
+    <div class="top-actions user-nav"><span id="signedInAs"></span><button class="btn btn-outline btn-sm" id="logoutBtn">Log out</button></div>
+  </header>
+
+  <main class="board">
+    <section class="dash-top">
+      <article class="card feature stack" id="recentGroup">
+        <span class="side-tab" aria-hidden="true">VOL. 01</span>
+        <header class="card-head">
+          <div><h2 class="serif-caps">Your group archive</h2><p>Your most recently edited group.</p></div>
+          <span class="meta" id="recentMeta">Last edited</span>
+        </header>
+        <h1 id="recentName">No groups yet</h1>
+        <p class="feature-date" id="recentSub">Create a group to start planning.</p>
+        <div class="feature-body">
+          <img id="recentImg" src="assets/seoul.jpg" alt="" width="578" height="336">
+          <div class="feature-side" id="recentSide">
+            <a class="btn btn-dark btn-block" href="manage.html">Create a group</a>
+          </div>
+        </div>
+        <footer class="card-foot"><span>One calendar. One story.</span><span class="folio">01</span></footer>
+      </article>
+
+      <article class="card avail-card" id="bestDates">
+        <h2>Availability</h2>
+        <p class="avail-group meta" id="bestGroup"></p>
+        <p class="avail-date" id="bestDate">No dates yet</p>
+        <div id="bestPeople"><p class="avail-empty">Nobody has marked a date as available yet.</p></div>
+        <div class="card-actions" id="bestActions"><a class="btn btn-outline" href="planner.html">Open planner</a></div>
+      </article>
+
+      <aside class="card upcoming">
+        <header class="card-head"><h2 class="serif-caps">Upcoming</h2><span class="meta" id="upMeta">Your groups</span></header>
+        <div>
+          <p class="count" id="upCount">0 groups</p>
+          <ul class="up-list" id="upList"></ul>
+        </div>
+        <div class="balance-block">
+          <span class="label">Balance index</span>
+          <strong>You are owed $42.50</strong>
+          <span class="muted">3 expenses · 2 people</span>
+          <a class="btn btn-dark btn-block" href="expenses.html">Settle up</a>
+        </div>
+      </aside>
+    </section>
+
+    <section class="dash-groups" aria-label="Your groups">
+      <div id="groupGrid" class="group-grid"></div>
+      <a class="create-card" href="manage.html">
+        <span class="btn btn-dark">Create new group</span>
+        <span>Gather people. Create plans.<br>Keep memories.</span>
+        <svg class="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+      </a>
+    </section>
+  </main>
+
+  <footer class="archive-strip">
+    <span class="tape-label">Future archive</span>
+    <a class="text-link" href="manage.html">View all groups</a>
+    <div class="swatches" aria-hidden="true"><span class="swatch pink">PINK</span><span class="swatch silver">SILVER</span><span class="swatch gray">GRAY</span><span class="swatch rose">ROSE</span></div>
+    <span class="copyright">© 2026 SPLITMATE</span>
+  </footer>
+</div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="app.js?v=20261206-3"></script>
+<script src="groups.js?v=20261207-1"></script>
+<script src="ui.js?v=20261207-1"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expenses — SplitMate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;1,400&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261207-1">
+</head>
+<body class="app-page page-expenses">
+<div class="sheet">
+  <header class="topbar">
+    <a class="brand" href="dashboard.html" aria-label="SplitMate home">Split<em>Mate</em></a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="dashboard.html">Main</a>
+      <a href="planner.html">Group planner</a>
+      <a class="active" href="expenses.html" aria-current="page">Expenses</a>
+      <a href="manage.html">Manage groups</a>
+    </nav>
+    <div class="top-actions">
+      <label class="group-switch"><span class="sr-only">Current group</span><select id="expenseGroup"></select></label>
+      <button class="btn btn-pink" id="showExpenseForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add expense</button>
+    </div>
+  </header>
+
+  <main class="board">
+    <div class="three-col">
+      <div class="col">
+        <aside class="card stack group-card-side">
+          <span class="side-tab" aria-hidden="true">LEDGER</span>
+          <header class="card-head"><div><h2 class="serif-caps">Group / Shared costs</h2><span class="meta">Case study / 10.2026</span></div></header>
+          <img src="assets/seoul.jpg" alt="Friends walking together through the city, black and white" width="578" height="336">
+          <div class="caption-row"><span>Exploring together</span><span>01 / 04</span></div>
+          <div class="side-list">
+            <div class="stat-big"><span class="label">People involved</span><strong id="peopleCount">0</strong></div>
+          </div>
+          <div class="user-nav" style="margin-top:18px;justify-content:space-between"><span id="signedInAs"></span><button class="mini-btn" id="logoutBtn">Log out</button></div>
+          <footer class="card-foot quote-foot"><span>Good times. Fair splits.</span><span class="folio">01</span></footer>
+        </aside>
+        <div class="foil-card" aria-hidden="true"><span>Archive</span></div>
+      </div>
+
+      <section class="col ledger-col">
+        <div class="section-title"><h1>Shared expenses</h1><span class="meta">Balance index / 03 / 04</span></div>
+        <div class="card ledger">
+          <div class="ledger-head">
+            <span class="label">Expenses</span>
+            <label><span class="sr-only">Filter by payer</span><select id="payerFilter"><option value="all">All payers</option></select></label>
+          </div>
+          <div id="expenseList" class="expense-list"></div>
+          <div class="ledger-foot"><span class="muted">All recorded expenses</span><span class="total-label">Total</span><strong id="totalSpent">$0.00</strong></div>
+        </div>
+        <section class="card settle-card settle-wide">
+          <header class="card-head"><h2 class="serif-caps">Settlements</h2></header>
+          <div id="settlements"></div>
+        </section>
+      </section>
+
+      <div class="col">
+        <section class="card balance-card">
+          <header class="card-head"><h2 class="serif-caps">Balance index</h2><span class="meta">03 / 04</span></header>
+          <div class="stat-big"><span class="label">Unsettled balance</span><strong id="unsettled">$0.00</strong></div>
+          <p class="small-help">Net amount still to settle across the group.</p>
+          <a class="btn btn-dark btn-block" href="#settlements">Settle up <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          <p class="note">All settled?<br>Update expenses to refresh balances.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="archive-strip">
+    <span class="tape-label">Archive</span>
+    <a class="text-link" href="manage.html">View all groups</a>
+    <div class="swatches" aria-hidden="true"><span class="swatch pink">PINK</span><span class="swatch silver">SILVER</span><span class="swatch gray">GRAY</span><span class="swatch rose">ROSE</span></div>
+    <span class="copyright">© 2026 SPLITMATE</span>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="expenseModal">
+  <form class="modal" id="expenseForm">
+    <button type="button" class="modal-close" data-close aria-label="Close">×</button>
+    <p class="eyebrow" id="expenseFormEyebrow">ADD TO THE TAB</p>
+    <h2 id="expenseFormHeading">New expense</h2>
+    <label>Item name<input id="expenseTitle" required placeholder="e.g. Dinner"></label>
+    <label>Amount (USD)<input id="expenseAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+    <label>Paid by<select id="expensePayer" required></select></label>
+    <p class="modal-field-label">How should it be split?</p>
+    <div class="split-mode" id="splitMode" role="group" aria-label="Split method"><button type="button" class="active" data-split-mode="equal" aria-pressed="true">Split equally</button><button type="button" data-split-mode="custom" aria-pressed="false">Custom amounts</button></div>
+    <p class="small-help split-hint" id="splitHint" style="display:none">Type an amount for anyone with a set share. People left empty split the remaining amount evenly.</p>
+    <p class="modal-field-label">Split between</p>
+    <div id="participantChecks" class="split-list mode-equal"></div>
+    <div id="splitSummary" class="split-summary" style="display:none" aria-live="polite"></div>
+    <button class="btn btn-dark full" type="submit" id="expenseSubmit">Save expense</button>
+  </form>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="app.js?v=20261206-3"></script>
+<script src="groups.js?v=20261207-1"></script>
+<script src="ui.js?v=20261207-1"></script>
+</body>
+</html>
